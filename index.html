@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Sudani Logix</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Cairo',sans-serif;
+}
+
+body{
+background:#f4f7fc;
+padding:20px;
+}
+
+.container{
+max-width:700px;
+margin:auto;
+background:#fff;
+padding:30px;
+border-radius:20px;
+box-shadow:0 10px 30px rgba(0,0,0,.08);
+}
+
+.logo{
+text-align:center;
+margin-bottom:25px;
+}
+
+.logo h1{
+color:#0f6fff;
+font-size:32px;
+}
+
+.logo p{
+color:#666;
+}
+
+.form-group{
+margin-bottom:15px;
+}
+
+label{
+display:block;
+margin-bottom:6px;
+font-weight:600;
+}
+
+input,
+select,
+textarea{
+width:100%;
+padding:12px;
+border:1px solid #ddd;
+border-radius:10px;
+font-size:15px;
+}
+
+textarea{
+height:100px;
+resize:none;
+}
+
+button{
+width:100%;
+padding:14px;
+border:none;
+border-radius:12px;
+background:#0f6fff;
+color:white;
+font-size:18px;
+font-weight:bold;
+cursor:pointer;
+}
+
+button:hover{
+opacity:.9;
+}
+
+.loading{
+display:none;
+text-align:center;
+margin-top:10px;
+color:#0f6fff;
+font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="logo">
+<h1>Sudani Logix</h1>
+<p>نظام إدارة طلبات خدمات سوداني</p>
+</div>
+
+<form id="orderForm">
+
+<div class="form-group">
+<label>اسم المشترك *</label>
+<input type="text" id="name">
+</div>
+
+<div class="form-group">
+<label>رقم الهاتف *</label>
+<input type="text" id="phone">
+</div>
+
+<div class="form-group">
+<label>المنطقة *</label>
+<select id="region">
+<option value="">اختر المنطقة</option>
+<option>دنقلا</option>
+<option>عبري</option>
+<option>البرقيق</option>
+<option>الدبة</option>
+<option>مروي</option>
+<option>حلفا</option>
+</select>
+</div>
+
+<div class="form-group">
+<label>نوع الخدمة *</label>
+<select id="service">
+<option value="">اختر الخدمة</option>
+<option>شريحة جديدة</option>
+<option>بدل فاقد</option>
+<option>تفعيل خط</option>
+<option>استبدال شريحة 4G</option>
+<option>استرجاع رقم</option>
+</select>
+</div>
+
+<div class="form-group">
+<label>الكمية *</label>
+<input type="number" id="quantity" min="1">
+</div>
+
+<div class="form-group">
+<label>ملاحظات</label>
+<textarea id="notes"></textarea>
+</div>
+
+<button type="submit">
+إرسال الطلب
+</button>
+
+<div class="loading" id="loading">
+جاري إرسال الطلب...
+</div>
+
+</form>
+
+</div>
+
+<script>
+
+const API_URL =
+"https://script.google.com/macros/s/AKfycbw09W7_dpUjQC626pZBZs1k89igJAIhzqIHQIjOhtWnQpx1-L9Y0usoAIkWn6h3gE37/exec";
+
+document
+.getElementById("orderForm")
+.addEventListener("submit",async(e)=>{
+
+e.preventDefault();
+
+const name =
+document.getElementById("name").value.trim();
+
+const phone =
+document.getElementById("phone").value.trim();
+
+const region =
+document.getElementById("region").value;
+
+const service =
+document.getElementById("service").value;
+
+const quantity =
+document.getElementById("quantity").value;
+
+const notes =
+document.getElementById("notes").value;
+
+if(!name || !phone || !region || !service){
+
+Swal.fire(
+"خطأ",
+"يرجى تعبئة جميع الحقول المطلوبة",
+"error"
+);
+
+return;
+}
+
+if(quantity <= 0){
+
+Swal.fire(
+"خطأ",
+"الكمية يجب أن تكون أكبر من صفر",
+"error"
+);
+
+return;
+}
+
+document
+.getElementById("loading")
+.style.display="block";
+
+const now = new Date();
+
+const data = {
+
+name,
+phone,
+region,
+service,
+quantity,
+notes,
+
+date:
+now.toLocaleDateString('ar-EG'),
+
+time:
+now.toLocaleTimeString('ar-EG')
+
+};
+
+try{
+
+await fetch(API_URL,{
+method:"POST",
+body:JSON.stringify(data)
+});
+
+Swal.fire(
+"تم",
+"تم إرسال الطلب بنجاح",
+"success"
+);
+
+document
+.getElementById("orderForm")
+.reset();
+
+}
+catch(error){
+
+Swal.fire(
+"خطأ",
+"فشل الاتصال بالخادم",
+"error"
+);
+
+}
+
+document
+.getElementById("loading")
+.style.display="none";
+
+});
+
+</script>
+
+</body>
+</html>
