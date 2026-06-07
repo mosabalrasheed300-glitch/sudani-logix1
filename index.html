@@ -243,12 +243,25 @@ now.toLocaleTimeString('ar-EG')
 
 };
 
-try{
+try {
 
-await fetch(API_URL,{
-method:"POST",
-body:JSON.stringify(data)
-});
+const url =
+API_URL +
+"?action=add" +
+"&name=" + encodeURIComponent(name) +
+"&phone=" + encodeURIComponent(phone) +
+"&region=" + encodeURIComponent(region) +
+"&service=" + encodeURIComponent(service) +
+"&quantity=" + encodeURIComponent(quantity) +
+"&notes=" + encodeURIComponent(notes) +
+"&date=" + encodeURIComponent(data.date) +
+"&time=" + encodeURIComponent(data.time);
+
+const response = await fetch(url);
+
+const result = await response.text();
+
+console.log(result);
 
 Swal.fire(
 "تم",
@@ -263,9 +276,11 @@ document
 }
 catch(error){
 
+console.error(error);
+
 Swal.fire(
 "خطأ",
-"فشل الاتصال بالخادم",
+error.toString(),
 "error"
 );
 
